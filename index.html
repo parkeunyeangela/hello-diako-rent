@@ -1,31 +1,41 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>헬로디아코 월세 관리</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#182d44;font:16px system-ui,sans-serif}header{background:#142d45;color:white;padding:18px 5%;font-weight:800}main{max-width:1800px;margin:auto;padding:24px 16px}h1{margin:0 0 16px;font-size:32px}h2{margin:0;font-size:20px}.line{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}.push{margin-left:auto}section,.card{background:white;border:1px solid #d8e1ec;border-radius:14px;padding:16px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}.cards[hidden]{display:none}.card strong{display:block;margin-top:7px;font-size:clamp(16px,3vw,28px)}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #adbdcd;border-radius:8px;padding:8px;max-width:100%}button{cursor:pointer}button:hover{background:#e8f2fc}.primary{background:#165796;color:white}.primary:hover{background:#10487d}button[aria-pressed=true]{background:#e1edfb}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #e1e9f3;padding:9px;font-size:14px}th{background:#f0f5fb}dialog{border:0;border-radius:14px;padding:20px;color:inherit;width:min(600px,calc(100% - 20px));max-height:90vh}dialog::backdrop{background:#142d4590}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}label.field{display:grid;gap:4px;font-size:14px}.note{color:#465d73;font-size:14px}.late{color:#aa2f23}.paid{color:#10603c}.partial{color:#835600}.empty{text-align:center;padding:24px}.tag{font-weight:650}@media(max-width:460px){.grid{grid-template-columns:1fr}.card,section{padding:9px}}
-.annual th,.annual td{font-variant-numeric:tabular-nums}.annual th.month,.annual td.month{text-align:right;padding:6px}.annual .month button{min-width:5.5rem;width:100%;border-color:transparent;background:#edf4fb;text-align:right;font-size:14px;font-weight:650}.annual .month button:hover{border-color:#7197bd;background:#deedfd}.annual .month button.paid{background:#e6f5ec}.annual .month button.partial{background:#fff2d6}.annual .month button.late{background:#fdebe7}.annual .month button.none{color:#506579;background:#f3f5f7}.annual tr>*:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 3px #193b5712}.annual thead tr>*:first-child{background:#f0f5fb}.annual .term{line-height:1.5}.annual .term small{display:block;color:#465d73}.annual .balance{text-align:right;font-weight:700}.table-note{margin:8px 0 12px}:root{--ink:#212121;--paper:#fff6ec;--ash:#e0e0e0;--ember:#ee5a29;--muted:#666}
-body{background:var(--paper);color:var(--ink);font-family:Inter,"Malgun Gothic",system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border-bottom:1px solid var(--ash);min-height:64px;padding:12px max(16px,calc((100vw - 1380px)/2))}
-header .brand::after{content:".";color:var(--ember);font-size:1.4em}
-main{max-width:1380px;padding:36px 20px}h1,h2{color:var(--ink);font-weight:850;letter-spacing:-.045em}
-h1{font-size:clamp(38px,6vw,66px);line-height:1.08;margin:0 0 24px}
-h2{font-size:clamp(20px,2vw,28px)}.line{gap:10px}.cards{margin:20px 0}
-section,.card,dialog{background:#fff;border:1px solid var(--ash);border-radius:8px;box-shadow:none}
-.card{padding:20px}.card strong{color:var(--ink)}.card strong.late,.late{color:#a73614}
-#ledgerPanel,#loginPanel{border:1px solid var(--ink);box-shadow:6px 6px 0 #000;padding:20px}
-#loginPanel{max-width:460px;margin:36px auto}#loginPanel .field{margin:13px 0}
-button,input,select{background:#fff;border:1px solid var(--ash);color:var(--ink);border-radius:8px}
-button{padding:9px 14px;font-weight:650}.primary{background:#000;color:#fff;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.primary:hover{background:#333}button:hover,button[aria-pressed=true]{background:var(--paper);border-color:#444}.primary:disabled{opacity:.65}
-:focus-visible{outline:2px solid #a33b1c;outline-offset:2px}.note,.annual .term small{color:var(--muted)}
-.scroll{border:1px solid var(--ash);border-radius:8px}
-th,td{border-bottom:1px solid var(--ash)}th,.annual thead tr>*:first-child{background:var(--paper)}
-.annual tr>*:first-child{background:#fff;box-shadow:1px 0 0 var(--ash)}
-.annual .month button{background:#fff;border:1px solid var(--ash);border-radius:8px;min-width:4.5rem}
-.annual .month button.paid,.annual .month button.none{color:var(--ink);background:#f5f5f5}
-.annual .month button.partial,.annual .month button.late{color:#a73614;background:var(--paper)}
-.annual .month button:hover{border-color:var(--ink);background:var(--paper)}.paid,.partial{color:var(--ink)}
-footer{padding:8px 0}dialog::backdrop{background:#21212170}
+.annual th,.annual td{font-variant-numeric:tabular-nums}.annual th.month,.annual td.month{text-align:right;padding:6px}.annual .month button{min-width:5.5rem;width:100%;border-color:transparent;background:#edf4fb;text-align:right;font-size:14px;font-weight:650}.annual .month button:hover{border-color:#7197bd;background:#deedfd}.annual .month button.paid{background:#e6f5ec}.annual .month button.partial{background:#fff2d6}.annual .month button.late{background:#fdebe7}.annual .month button.none{color:#506579;background:#f3f5f7}.annual tr>*:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 3px #193b5712}.annual thead tr>*:first-child{background:#f0f5fb}.annual .term{line-height:1.5}.annual .term small{display:block;color:#465d73}.annual .balance{text-align:right;font-weight:700}.table-note{margin:8px 0 12px}:root{--forest:#003f2e;--emerald:#039861;--paper:#fdf9f7;--rule:#d6d6d6;--pencil:#59635e;--tint:#edf5ef}
+body{background:var(--paper);color:#333;font-family:Inter,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.4;letter-spacing:-.02em}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;background:var(--paper);color:var(--forest);border-bottom:1px solid var(--rule);font-weight:700}
+header .brand::before{content:"HD";display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--forest);border-radius:50%;margin-right:10px;font-size:12px;letter-spacing:0}
+main{padding-block:34px 24px}
+h1,h2{color:var(--forest);font-weight:700;letter-spacing:-.05em}
+h1{text-align:center;font-size:clamp(34px,5vw,62px);line-height:1;margin:8px 0 30px}
+h2{font-size:clamp(20px,2vw,25px);line-height:1.2}
+section,.card,dialog{background:#fff;color:#333;border:1px solid var(--rule);border-radius:0;box-shadow:none}
+#ledgerPanel,#loginPanel{border-top:2px solid var(--emerald);padding-block:16px}
+#loginPanel{max-width:440px;margin:32px auto;padding-inline:24px}
+#loginPanel .field{margin:14px 0}
+button,input,select{color:var(--forest);background:#fff;border:1px solid #9caba4;border-radius:800px;padding:8px 12px}
+button{font-weight:650}
+button:hover,button[aria-pressed=true],.primary:hover{background:var(--tint);color:var(--forest);border-color:var(--forest)}
+button[aria-pressed=true],.primary{border-color:var(--emerald)}
+.primary{background:transparent;color:var(--forest);box-shadow:none}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+.note,.annual .term small,.payDates{color:var(--pencil)}
+.late,.annual .month button.late{color:#793e2b}
+.partial,.paid{color:var(--forest)}
+.scroll{border:1px solid var(--rule);border-radius:0}
+th,td{border-bottom:1px solid var(--rule)}
+th,.annual thead tr>*:first-child{background:var(--tint);color:var(--forest)}
+.annual tr>*:first-child{background:#fff;box-shadow:none}
+.annual .month button{background:#fff;border:1px solid var(--rule);border-radius:800px}
+.annual .month button.paid{background:var(--tint);color:var(--forest)}
+.annual .month button.partial{background:var(--paper);color:var(--forest);border-style:dashed}
+.annual .month button.late{background:var(--paper);border-color:#ad8a7e}
+.annual .month button.none{background:#fff;color:var(--pencil)}
+.annual .month button:hover{background:var(--tint);border-color:var(--emerald)}
+footer{padding-block:8px}
+dialog::backdrop{background:#003f2e66}
 [hidden]{display:none!important}
-@media(max-width:600px){main{padding:24px 12px}.card,#ledgerPanel{padding:10px}.line{gap:6px}}
+@media(max-width:600px){main{padding-block:24px 16px}.line{gap:6px}}
 .payDates{display:block;max-width:9rem;font-size:12px;line-height:1.35;color:#666;white-space:normal;margin-top:3px}
 .memoCell{max-width:18rem;min-width:7rem;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
 .memoField{margin:12px 0}.memoField textarea{font:inherit;resize:vertical;padding:9px;border:1px solid #e0e0e0;border-radius:8px;min-width:0}
