@@ -89,7 +89,7 @@ main{max-width:none;padding-inline:var(--ledger-gutter)}
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 const statuses={late:'기한 지난 미입금',partial:'일부 입금',waiting:'납부 대기',paid:'완납',none:'청구 없음'};
-const fields=[['building','건물명','text',1],['unit','호실','text',1],['tenant','임차인','text',1],['type','유형','text'],['phone','연락처','tel'],['payer','입금자명','text'],['start','입주일','date',1],['end','계약만료일','date'],['out','퇴실일','date'],['rent','월세','number',1],['deposit','보증금','number'],['day','매월 납부일','number',1],['memo','비고','text']];
+const fields=[['building','건물명','text',1],['unit','호실','text',1],['tenant','임차인','text',1],['type','유형','text'],['phone','연락처','tel'],['payer','입금자명','text'],['start','입주일','date',1],['end','계약만료일','date'],['out','퇴실일','date'],['deposit','보증금','number'],['depositDate','보증금 입금일','date'],['rent','월세','number',1],['day','매월 납부일','number',1],['memo','비고','text']];
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const monthFormat=v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
 const amount=v=>Number.isSafeInteger(v)&&v>=0&&v<=999999999999;
@@ -100,7 +100,7 @@ function valid(list){
  return Array.isArray(list)&&list.every(c=>{
   if(!c||typeof c.id!=='string'||ids.has(c.id))return false;
   ids.add(c.id);
-  return fields.every(([k,,t,r])=>t==='number'?amount(c[k]):typeof c[k]==='string'&&(!r||c[k].trim()))&&date(c.start)&&['end','out'].every(k=>!c[k]||(date(c[k])&&c[k]>=c.start))&&c.day>=1&&c.day<=31&&c.months&&Object.getPrototypeOf(c.months)===Object.prototype&&Object.entries(c.months).every(([k,m])=>monthFormat(k)&&m&&(m.charge===null||amount(m.charge))&&Array.isArray(m.payments)&&m.payments.every(p=>p&&date(p.date)&&amount(p.amount)&&p.amount>0));
+  return fields.every(([k,,t,r])=>k==='depositDate'?(c[k]===undefined||c[k]===''||date(c[k])):t==='number'?amount(c[k]):typeof c[k]==='string'&&(!r||c[k].trim()))&&date(c.start)&&['end','out'].every(k=>!c[k]||(date(c[k])&&c[k]>=c.start))&&c.day>=1&&c.day<=31&&c.months&&Object.getPrototypeOf(c.months)===Object.prototype&&Object.entries(c.months).every(([k,m])=>monthFormat(k)&&m&&(m.charge===null||amount(m.charge))&&Array.isArray(m.payments)&&m.payments.every(p=>p&&date(p.date)&&amount(p.amount)&&p.amount>0));
  });
 }
 const client=window.supabase?.createClient('https://ztviadyctzubustawsbp.supabase.co','sb_publishable_rLe9zEDjF7fsBP5-iaB4Tg_VM_e0i9Y',{auth:{storageKey:'diako-rent-admin-session-v1'}});
@@ -196,7 +196,8 @@ function render(){
  const body=rows.filter(r=>contracts||!filter||r.entries.some(e=>(e.active||e.recorded)&&e.status===filter)).map(r=>{
   const {c}=r;
   const base=[c.building,c.unit,c.tenant].map((v,i)=>'<td class="property" data-label="'+headings[i]+'">'+safe(v)+'</td>').join('');
-  if(contracts)return '<tr>'+base+'<td>'+won(c.deposit)+'</td><td>'+won(c.rent)+'</td><td>'+c.start+'</td><td>'+(c.out||c.end||'—')+'</td><td><button class="memoCell" data-memo="'+safe(c.id)+'" aria-label="'+safe(c.unit)+' 비고 수정">'+(c.memo?safe(c.memo):'메모 입력')+'</button></td><td><button data-id="'+safe(c.id)+'">계약 수정</button></td></tr>';
+  const depositDate=c.depositDate?'<small class="payDates">'+safe(c.depositDate)+'</small>':'';
+  if(contracts)return '<tr>'+base+'<td>'+won(c.deposit)+depositDate+'</td><td>'+won(c.rent)+'</td><td>'+c.start+'</td><td>'+(c.out||c.end||'—')+'</td><td><button class="memoCell" data-memo="'+safe(c.id)+'" aria-label="'+safe(c.unit)+' 비고 수정">'+(c.memo?safe(c.memo):'메모 입력')+'</button></td><td><button data-id="'+safe(c.id)+'">계약 수정</button></td></tr>';
   const term='<td class="term" data-label="임대기간">'+c.start+' ~ '+(c.end||'미정')+(c.out?'<small>퇴실 '+c.out+'</small>':'')+'</td>';
   const cells=r.entries.map(e=>{
    if(!e.active&&!e.recorded)return '<td class="month" data-label="'+Number(e.month.slice(5))+'월" aria-label="임대기간 외">—</td>';
@@ -206,7 +207,7 @@ function render(){
    const description=c.unit+' '+e.month+' '+(futureBlank?'도래 전':statuses[e.status])+' · 입금 '+won(e.received)+(dates.length?' · 입금일 '+dates.join(', '):'');
    return '<td class="month" data-label="'+Number(e.month.slice(5))+'월"><button class="'+(futureBlank?'future':e.status)+'" title="'+safe(description)+'" aria-label="'+safe(description)+' · 입금 기록" data-id="'+safe(c.id)+'" data-month="'+e.month+'">'+(futureBlank?'':e.received?digits(e.received):e.charge?'0':'—')+(dates.length?'<small class="payDates">'+safe(dateText)+'</small>':'')+'</button></td>';
   }).join('');
-  return '<tr>'+base+term+'<td data-label="보증금">'+digits(c.deposit)+'</td><td data-label="계약 월세">'+digits(c.rent)+'</td>'+cells+'<td data-label="누적 미수금" class="balance '+(r.balance?'late':'')+'">'+digits(r.balance)+'</td></tr>';
+  return '<tr>'+base+term+'<td data-label="보증금">'+digits(c.deposit)+depositDate+'</td><td data-label="계약 월세">'+digits(c.rent)+'</td>'+cells+'<td data-label="누적 미수금" class="balance '+(r.balance?'late':'')+'">'+digits(r.balance)+'</td></tr>';
  }).join('');
  $('table').classList.toggle('annual',!contracts);
  $('table').innerHTML='<thead><tr>'+headings.map((v,i)=>'<th scope="col"'+(!contracts&&i>=6&&i<18?' class="month"':'')+'>'+v+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td class="empty" colspan="'+headings.length+'">'+(list.length?'조건에 맞는 내역이 없습니다.':'먼저 계약을 등록해 주세요.')+'</td></tr>')+'</tbody>';
@@ -238,7 +239,7 @@ function editMemo(id){
 }
 function payments(id,month,edited=null){
  const c=list.find(v=>v.id===id),m=c.months[month]??{charge:null,payments:[]},s=summary(c,month),p=m.payments[edited];
- show('입금 기록','<p>'+safe(c.building)+' · '+safe(c.unit)+' · '+safe(c.tenant)+' / '+month+'</p><p class="note">청구 '+won(s.charge)+' · 입금 '+won(s.received)+' · 미수 '+won(s.balance)+'</p><form id="pay"><div class="grid"><label class="field">입금일<input name="date" type="date" required value="'+(p?.date??today())+'"></label><label class="field">입금액<input name="amount" type="number" min="1" max="999999999999" required value="'+(p?.amount??'')+'"></label></div><button class="primary">'+(p?'입금 수정 저장':'입금 등록')+'</button></form><div class="scroll"><table><thead><tr><th>입금일</th><th>입금액</th><th>관리</th></tr></thead><tbody>'+(m.payments.map((v,i)=>'<tr><td>'+v.date+'</td><td>'+won(v.amount)+'</td><td><button data-edit="'+i+'">수정</button> <button data-delete="'+i+'">삭제</button></td></tr>').join('')||'<tr><td colspan="3">등록된 입금이 없습니다.</td></tr>')+'</tbody></table></div><form id="charge"><div class="grid"><label class="field">이 달 청구액 조정<input name="charge" type="number" min="0" max="999999999999" placeholder="비우면 계약 월세 적용" value="'+(m.charge??'')+'"></label></div><button>청구액 저장</button></form>');
+ show('월세 입금 내역','<p>'+safe(c.building)+' · '+safe(c.unit)+' · '+safe(c.tenant)+' / '+month+'</p><p class="note">청구 '+won(s.charge)+' · 입금 합계 '+won(s.received)+' ('+m.payments.length+'건) · 남은 금액 '+won(s.balance)+'</p><p class="note">나눠 낸 월세는 입금할 때마다 날짜와 금액을 한 건씩 추가하세요.</p><form id="pay"><div class="grid"><label class="field">입금일<input name="date" type="date" required value="'+(p?.date??today())+'"></label><label class="field">입금액<input name="amount" type="number" min="1" max="999999999999" required value="'+(p?.amount??'')+'"></label></div><button class="primary">'+(p?'입금 수정 저장':'+ 입금 추가')+'</button></form><div class="scroll"><table><thead><tr><th>입금일</th><th>입금액</th><th>관리</th></tr></thead><tbody>'+(m.payments.map((v,i)=>'<tr><td>'+v.date+'</td><td>'+won(v.amount)+'</td><td><button data-edit="'+i+'">수정</button> <button data-delete="'+i+'">삭제</button></td></tr>').join('')||'<tr><td colspan="3">등록된 입금이 없습니다.</td></tr>')+'</tbody></table></div><form id="charge"><div class="grid"><label class="field">이 달 청구액 조정<input name="charge" type="number" min="0" max="999999999999" placeholder="비우면 계약 월세 적용" value="'+(m.charge??'')+'"></label></div><button>청구액 저장</button></form>');
  const update=async v=>{if(await replace({...c,months:{...c.months,[month]:v}}))payments(id,month)};
  $('pay').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget),next=[...m.payments],entry={date:f.get('date'),amount:Number(f.get('amount'))};if(p)next[edited]=entry;else next.push(entry);update({...m,payments:next})};
  $('charge').onsubmit=e=>{e.preventDefault();const v=new FormData(e.currentTarget).get('charge');update({...m,charge:v===''?null:Number(v)})};
@@ -262,13 +263,13 @@ function ensureExcel(){
 }
 function excelTables(leases,year){
  const months=yearMonths(year),through=today().slice(0,7);
- const contractRows=[['건물','호실','임차인','유형','연락처','입금자명','입주일','계약만료일','퇴실일','보증금','월세','정기 납부일','비고']];
- const yearRows=[['건물','호실','임차인','입주일','계약만료일','퇴실일','보증금','계약 월세',...months.flatMap((_,i)=>[(i+1)+'월 입금액',(i+1)+'월 입금일']),'누적 미수금']];
+ const contractRows=[['건물','호실','임차인','유형','연락처','입금자명','입주일','계약만료일','퇴실일','보증금','보증금 입금일','월세','정기 납부일','비고']];
+ const yearRows=[['건물','호실','임차인','입주일','계약만료일','퇴실일','보증금','보증금 입금일','계약 월세',...months.flatMap((_,i)=>[(i+1)+'월 입금액',(i+1)+'월 입금일']),'누적 미수금']];
  const paymentRows=[['건물','호실','임차인','입주일','수납 대상 월','실제 입금일','입금액']];
  const adjustmentRows=[['건물','호실','임차인','입주일','조정 대상 월','조정 청구액']];
  for(const c of leases){
   const header=[c.building,c.unit,c.tenant];
-  contractRows.push([...header,c.type,c.phone,c.payer,c.start,c.end,c.out,c.deposit,c.rent,c.day,c.memo]);
+  contractRows.push([...header,c.type,c.phone,c.payer,c.start,c.end,c.out,c.deposit,c.depositDate??'',c.rent,c.day,c.memo]);
   const entries=months.map(month=>({month,...summary(c,month)}));
   if(entries.some(e=>e.active||c.months[e.month])){
    const monthCells=entries.flatMap(e=>{
@@ -277,7 +278,7 @@ function excelTables(leases,year){
     return [e.active||stored?e.received:null,dates.join(', ')];
    });
    const balance=entries.reduce((sum,e)=>sum+(e.month<=through?e.balance:0),0);
-   yearRows.push([...header,c.start,c.end,c.out,c.deposit,c.rent,...monthCells,balance]);
+   yearRows.push([...header,c.start,c.end,c.out,c.deposit,c.depositDate??'',c.rent,...monthCells,balance]);
   }
   for(const month of Object.keys(c.months).sort()){
    const stored=c.months[month],prefix=[...header,c.start,month];
@@ -286,8 +287,8 @@ function excelTables(leases,year){
   }
  }
  return [
-  {name:'임대 계약',rows:contractRows,widths:[22,10,16,12,19,16,14,14,14,14,15,13,42],moneyCols:[9,10]},
-  {name:year+'년 월세 수납',rows:yearRows,widths:[22,10,16,14,14,14,14,15,...months.flatMap(()=>[13,28]),16],moneyCols:[6,7,...months.map((_,i)=>8+i*2),32]},
+  {name:'임대 계약',rows:contractRows,widths:[22,10,16,12,19,16,14,14,14,14,15,15,13,42],moneyCols:[9,11]},
+  {name:year+'년 월세 수납',rows:yearRows,widths:[22,10,16,14,14,14,14,15,14,...months.flatMap(()=>[13,28]),16],moneyCols:[6,8,...months.map((_,i)=>9+i*2),33]},
   {name:'전체 입금 내역',rows:paymentRows,widths:[22,10,16,14,16,16,15],moneyCols:[6]},
   {name:'전체 청구액 조정',rows:adjustmentRows,widths:[22,10,16,14,16,15],moneyCols:[5]}
  ];
