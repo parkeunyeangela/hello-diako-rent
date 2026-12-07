@@ -1,50 +1,37 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>헬로디아코 월세 관리</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#182d44;font:16px system-ui,sans-serif}header{background:#142d45;color:white;padding:18px 5%;font-weight:800}main{max-width:1800px;margin:auto;padding:24px 16px}h1{margin:0 0 16px;font-size:32px}h2{margin:0;font-size:20px}.line{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}.push{margin-left:auto}section,.card{background:white;border:1px solid #d8e1ec;border-radius:14px;padding:16px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}.cards[hidden]{display:none}.card strong{display:block;margin-top:7px;font-size:clamp(16px,3vw,28px)}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #adbdcd;border-radius:8px;padding:8px;max-width:100%}button{cursor:pointer}button:hover{background:#e8f2fc}.primary{background:#165796;color:white}.primary:hover{background:#10487d}button[aria-pressed=true]{background:#e1edfb}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #e1e9f3;padding:9px;font-size:14px}th{background:#f0f5fb}dialog{border:0;border-radius:14px;padding:20px;color:inherit;width:min(600px,calc(100% - 20px));max-height:90vh}dialog::backdrop{background:#142d4590}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}label.field{display:grid;gap:4px;font-size:14px}.note{color:#465d73;font-size:14px}.late{color:#aa2f23}.paid{color:#10603c}.partial{color:#835600}.empty{text-align:center;padding:24px}.tag{font-weight:650}@media(max-width:460px){.grid{grid-template-columns:1fr}.card,section{padding:9px}}
-.annual th,.annual td{font-variant-numeric:tabular-nums}.annual th.month,.annual td.month{text-align:right;padding:6px}.annual .month button{min-width:5.5rem;width:100%;border-color:transparent;background:#edf4fb;text-align:right;font-size:14px;font-weight:650}.annual .month button:hover{border-color:#7197bd;background:#deedfd}.annual .month button.paid{background:#e6f5ec}.annual .month button.partial{background:#fff2d6}.annual .month button.late{background:#fdebe7}.annual .month button.none{color:#506579;background:#f3f5f7}.annual tr>*:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 3px #193b5712}.annual thead tr>*:first-child{background:#f0f5fb}.annual .term{line-height:1.5}.annual .term small{display:block;color:#465d73}.annual .balance{text-align:right;font-weight:700}.table-note{margin:8px 0 12px}:root{--paper:#fdfbf9;--dew:#f7efe9;--ink:#171717;--cocoa:#2b1a07;--marker:#ff6f1e;--sienna:#a53e08;--rule:#d9cbc0}
-body{background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
-header{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--cocoa);border-bottom:1px solid var(--ink);padding:18px max(20px,calc((100vw - 1440px)/2 + 24px))}
-header::before{content:"";width:18px;height:18px;border:1.5px solid var(--ink);border-radius:5px;background:var(--marker);transform:rotate(-12deg);box-shadow:2px 2px 0 var(--ink)}
-main{max-width:1440px;padding:36px 24px}
-h1,h2{color:var(--cocoa);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:800}
-h1{font-size:clamp(32px,5vw,52px);width:fit-content;margin-bottom:25px;text-decoration:underline;text-decoration-color:var(--marker);text-decoration-thickness:4px;text-underline-offset:8px}
-h2{font-size:clamp(19px,2.3vw,25px)}
-.line{gap:12px;margin:14px 0}
-.cards{gap:12px;margin:24px 0}
-section,.card,dialog{background:var(--paper);border:1px solid var(--ink);border-radius:12px;box-shadow:0 2px 20px #0000000f}
-.card{background:var(--dew);padding:20px;color:var(--cocoa)}
-.card strong{font-weight:800}
-section{padding:20px}
-button,input,select{background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
-button,.primary{padding:9px 16px;border:1.5px solid var(--ink);border-radius:20px;background:var(--paper);color:var(--ink)}
-button:hover,.primary:hover,button[aria-pressed=true]{background:var(--dew)}
-button[aria-pressed=true]{box-shadow:inset 0 -3px var(--marker)}
-.primary{box-shadow:0 1px 2px #0004;font-weight:800}
-input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--sienna);outline-offset:2px}
-.note,.annual .term small{color:#625143}
-.late,.card strong.late{color:var(--sienna)}
-.partial,.paid{color:var(--cocoa)}
-.scroll{border:1px solid var(--ink);border-radius:8px}
-th,td{border-bottom:1px solid var(--rule);padding:11px 9px}
-th,.annual thead tr>*:first-child{background:var(--dew)}
-.annual tr>*:first-child{background:var(--paper);box-shadow:1px 0 0 var(--rule)}
-.annual .month button{background:var(--paper);min-width:4.5rem;border:1px solid var(--rule);border-radius:8px;padding:7px;font-weight:700}
-.annual .month button.paid{background:var(--dew)}
-.annual .month button.partial{background:var(--dew);text-decoration:underline;text-decoration-color:var(--marker);text-underline-offset:3px}
-.annual .month button.late{background:#fff0e6;border-color:var(--sienna)}
-.annual .month button.none{color:#625143;background:var(--paper)}
-.annual .month button:hover{background:var(--dew);border-color:var(--ink)}
-dialog::backdrop{background:#2b1a0766}
-footer.line{margin-top:24px;padding:14px 22px;background:var(--marker);border-radius:32px 32px 12px 12px}
-footer .note{color:var(--ink)}
-@media(max-width:600px){main{padding:24px 12px}.card,section{padding:10px}.cards,.line{gap:8px}footer.line{padding:12px}}
-
-</style><header>헬로디아코 · 임대 관리</header><main><h1>월세 관리</h1>
+.annual th,.annual td{font-variant-numeric:tabular-nums}.annual th.month,.annual td.month{text-align:right;padding:6px}.annual .month button{min-width:5.5rem;width:100%;border-color:transparent;background:#edf4fb;text-align:right;font-size:14px;font-weight:650}.annual .month button:hover{border-color:#7197bd;background:#deedfd}.annual .month button.paid{background:#e6f5ec}.annual .month button.partial{background:#fff2d6}.annual .month button.late{background:#fdebe7}.annual .month button.none{color:#506579;background:#f3f5f7}.annual tr>*:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 3px #193b5712}.annual thead tr>*:first-child{background:#f0f5fb}.annual .term{line-height:1.5}.annual .term small{display:block;color:#465d73}.annual .balance{text-align:right;font-weight:700}.table-note{margin:8px 0 12px}:root{--ink:#212121;--paper:#fff6ec;--ash:#e0e0e0;--ember:#ee5a29;--muted:#666}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"Malgun Gothic",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border-bottom:1px solid var(--ash);min-height:64px;padding:12px max(16px,calc((100vw - 1380px)/2))}
+header .brand::after{content:".";color:var(--ember);font-size:1.4em}
+main{max-width:1380px;padding:36px 20px}h1,h2{color:var(--ink);font-weight:850;letter-spacing:-.045em}
+h1{font-size:clamp(38px,6vw,66px);line-height:1.08;margin:0 0 24px}
+h2{font-size:clamp(20px,2vw,28px)}.line{gap:10px}.cards{margin:20px 0}
+section,.card,dialog{background:#fff;border:1px solid var(--ash);border-radius:8px;box-shadow:none}
+.card{padding:20px}.card strong{color:var(--ink)}.card strong.late,.late{color:#a73614}
+#ledgerPanel,#loginPanel{border:1px solid var(--ink);box-shadow:6px 6px 0 #000;padding:20px}
+#loginPanel{max-width:460px;margin:36px auto}#loginPanel .field{margin:13px 0}
+button,input,select{background:#fff;border:1px solid var(--ash);color:var(--ink);border-radius:8px}
+button{padding:9px 14px;font-weight:650}.primary{background:#000;color:#fff;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.primary:hover{background:#333}button:hover,button[aria-pressed=true]{background:var(--paper);border-color:#444}.primary:disabled{opacity:.65}
+:focus-visible{outline:2px solid #a33b1c;outline-offset:2px}.note,.annual .term small{color:var(--muted)}
+.scroll{border:1px solid var(--ash);border-radius:8px}
+th,td{border-bottom:1px solid var(--ash)}th,.annual thead tr>*:first-child{background:var(--paper)}
+.annual tr>*:first-child{background:#fff;box-shadow:1px 0 0 var(--ash)}
+.annual .month button{background:#fff;border:1px solid var(--ash);border-radius:8px;min-width:4.5rem}
+.annual .month button.paid,.annual .month button.none{color:var(--ink);background:#f5f5f5}
+.annual .month button.partial,.annual .month button.late{color:#a73614;background:var(--paper)}
+.annual .month button:hover{border-color:var(--ink);background:var(--paper)}.paid,.partial{color:var(--ink)}
+footer{padding:8px 0}dialog::backdrop{background:#21212170}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:24px 12px}.card,#ledgerPanel{padding:10px}.line{gap:6px}}
+</style><header><span class="brand">헬로디아코 · 임대 관리</span><button id="signOut" hidden>로그아웃</button></header><main><h1>월세 관리</h1><section id="loginPanel"><h2>관리자 로그인</h2><form id="login"><label class="field">이메일<input type="email" name="email" autocomplete="username" required></label><label class="field">비밀번호<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">로그인</button></form><p class="note" id="authNote" role="status"></p></section><div id="workspace" hidden>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
 <div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><input id="query" type="search" placeholder="호실·임차인·입금자 검색" aria-label="계약 검색"></div>
-<div id="cards" class="cards"></div><section><div class="line"><h2 id="heading">호실별 수납 현황</h2><select id="filter" class="push" aria-label="납부 상태"></select></div><p id="tableNote" class="note table-note">월별 칸을 눌러 입금을 기록하세요. 누적 미수금은 조회 연도의 지난 달과 이번 달까지 합산합니다. 단위는 원입니다.</p><div class="scroll"><table id="table"></table></div></section>
-<footer class="line"><span class="note" id="storage" role="status">입력 내역은 현재 브라우저에 저장됩니다.</span><button id="backup" class="push">백업 받기</button><button id="restore">백업 불러오기</button><input id="file" type="file" accept=".json" hidden></footer>
-</main><dialog id="dialog"></dialog>
+<div id="cards" class="cards"></div><section id="ledgerPanel"><div class="line"><h2 id="heading">호실별 수납 현황</h2><select id="filter" class="push" aria-label="납부 상태"></select></div><p id="tableNote" class="note table-note">월별 칸을 눌러 입금을 기록하세요. 누적 미수금은 조회 연도의 지난 달과 이번 달까지 합산합니다. 단위는 원입니다.</p><div class="scroll"><table id="table"></table></div></section>
+<footer class="line"><span class="note" id="storage" role="status">장부를 불러오는 중입니다.</span><button id="refreshLedger">최신 장부 불러오기</button><button id="migrateLocal" hidden>이 브라우저 기록 가져오기</button><button id="backup" class="push">백업 받기</button><button id="restore">백업 불러오기</button><input id="file" type="file" accept=".json" hidden></footer>
+</div></main><dialog id="dialog"></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -65,15 +52,76 @@ function valid(list){
   return fields.every(([k,,t,r])=>t==='number'?amount(c[k]):typeof c[k]==='string'&&(!r||c[k].trim()))&&date(c.start)&&['end','out'].every(k=>!c[k]||(date(c[k])&&c[k]>=c.start))&&c.day>=1&&c.day<=31&&c.months&&Object.getPrototypeOf(c.months)===Object.prototype&&Object.entries(c.months).every(([k,m])=>monthFormat(k)&&m&&(m.charge===null||amount(m.charge))&&Array.isArray(m.payments)&&m.payments.every(p=>p&&date(p.date)&&amount(p.amount)&&p.amount>0));
  });
 }
-let list=[],readable=true,contracts=false;
-try{const raw=localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);if(!valid(saved))throw Error();list=saved}}catch{$('storage').textContent='저장 내역을 읽을 수 없습니다. 백업을 불러와 복구할 수 있습니다.';readable=false}
-function save(next,restore=false){
- if(!readable&&!restore){alert('백업을 불러온 뒤 다시 시도해 주세요.');return false}
+const client=window.supabase?.createClient('https://ztviadyctzubustawsbp.supabase.co','sb_publishable_rLe9zEDjF7fsBP5-iaB4Tg_VM_e0i9Y',{auth:{storageKey:'diako-rent-admin-session-v1'}});
+let list=[],contracts=false,revision=null,owner=null,saving=false,loadSequence=0;
+function message(text){$('storage').textContent=text}
+function showLedger(visible){$('workspace').hidden=!visible;$('loginPanel').hidden=visible;$('signOut').hidden=!visible;if(!visible)$('dialog').close()}
+async function loadLedger(session){
+ const seq=++loadSequence;
+ if(!session){owner=null;revision=null;list=[];showLedger(false);return false}
+ const {data,error}=await client.from('diako_rent_ledger').select('owner_id,leases,revision').eq('owner_id',session.user.id).maybeSingle();
+ if(seq!==loadSequence)return false;
+ if(error||!data||!valid(data.leases)){
+  owner=null;revision=null;list=[];showLedger(false);
+  $('authNote').textContent=error?'서버에서 장부를 읽을 수 없습니다. 다시 로그인해 주세요.':'이 계정에는 월세 장부 접근 권한이 없습니다.';
+  return false;
+ }
+ owner=data.owner_id;revision=data.revision;list=data.leases;render();showLedger(true);
+ $('authNote').textContent='';
+ try{$('migrateLocal').hidden=!valid(JSON.parse(localStorage.getItem(key)))||!JSON.parse(localStorage.getItem(key)).length}catch{$('migrateLocal').hidden=true}
+ message('Supabase에 연결되었습니다.');
+ return true;
+}
+async function save(next){
+ if(!owner||revision===null||saving)return false;
  if(!valid(next)){alert('입력값을 확인해 주세요. 종료일은 입주일과 같거나 이후여야 합니다.');return false}
- try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('브라우저에 저장하지 못했습니다.');return false}
- list=next;readable=true;$('storage').textContent='입력 내역은 현재 브라우저에 저장됩니다.';render();return true;
+ saving=true;message('서버에 저장 중입니다.');
+ const expected=revision,account=owner;
+ try{
+  const {data,error}=await client.from('diako_rent_ledger').update({leases:next,revision:expected+1}).eq('owner_id',account).eq('revision',expected).select('revision').maybeSingle();
+  if(owner!==account)return false;
+  if(error)throw error;
+  if(!data){message('다른 기기에서 장부가 변경되었습니다.');alert('다른 기기에서 장부를 먼저 수정했습니다. 입력값을 복사한 뒤 편집 창을 닫고 최신 장부를 불러와 주세요.');return false}
+  revision=data.revision;list=next;render();message('서버에 저장했습니다.');return true;
+ }catch{
+  message('서버 저장 결과를 확인하지 못했습니다.');
+  alert('저장 상태를 확인하지 못했습니다. 최신 장부를 불러온 뒤 저장 여부를 확인해 주세요.');
+  return false;
+ }finally{saving=false}
 }
 function replace(c){return save(list.map(row=>row.id===c.id?c:row))}
+async function refreshLedger(){
+ if(!client||saving)return;
+ const {data,error}=await client.auth.getSession();
+ if(error){message('로그인 상태를 확인할 수 없습니다.');return}
+ await loadLedger(data.session);
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault();
+ if(!client)return;
+ const form=e.currentTarget,button=form.querySelector('button');
+ const values=new FormData(form);button.disabled=true;$('authNote').textContent='로그인 중입니다.';
+ try{
+  const {data,error}=await client.auth.signInWithPassword({email:values.get('email'),password:values.get('password')});
+  if(error){$('authNote').textContent='로그인할 수 없습니다. 이메일과 비밀번호를 확인해 주세요.';return}
+  form.reset();await loadLedger(data.session);
+ }catch{$('authNote').textContent='Supabase 연결 상태를 확인해 주세요.'}
+ finally{button.disabled=false}
+};
+$('signOut').onclick=async()=>{if(saving)return;const {error}=await client.auth.signOut({scope:'local'});if(error){message('로그아웃에 실패했습니다.');return}await loadLedger(null)};
+$('refreshLedger').onclick=refreshLedger;
+$('migrateLocal').onclick=async()=>{
+ try{
+  const previous=JSON.parse(localStorage.getItem(key));
+  if(!valid(previous)||!previous.length)return;
+  if(list.length){alert('서버 장부에 이미 기록이 있습니다. 브라우저 기록을 자동으로 합치면 중복될 수 있어 가져오기를 중단했습니다.');return}
+  if(confirm('이 브라우저의 기존 계약 '+previous.length+'건을 관리자 전용 장부로 복사할까요?')&&await save(previous))$('migrateLocal').hidden=true;
+ }catch{alert('브라우저의 기존 장부를 읽을 수 없습니다.')}
+};
+if(client){
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')loadLedger(null)});
+ refreshLedger().catch(()=>{$('authNote').textContent='장부 연결을 확인할 수 없습니다.'});
+}else $('authNote').textContent='로그인 기능을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
 $('year').value=today().slice(0,4);
 const selectedYear=()=>/^[1-9]\d{3}$/.test($('year').value)&&Number($('year').value)>=1900?$('year').value:today().slice(0,4);
 const yearMonths=year=>Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0'));
@@ -129,18 +177,18 @@ function show(title,body){
 }
 function lease(c){
  show(c?'계약 수정':'계약 등록','<form id="leaseEditor"><div class="grid">'+fields.map(([k,label,t,r])=>'<label class="field">'+label+(r?' *':'')+'<input name="'+k+'" type="'+t+'" value="'+safe(c?.[k]??(k==='day'?1:''))+'" '+(r?'required ':'')+(t==='number'?(k==='day'?'min="1" max="31"':'min="0" max="999999999999"'):'')+'></label>').join('')+'</div><button class="primary">계약 저장</button></form>');
- $('leaseEditor').onsubmit=e=>{
+ $('leaseEditor').onsubmit=async e=>{
  e.preventDefault();const form=new FormData(e.currentTarget);
  const values=Object.fromEntries(fields.map(([k,,t])=>[k,t==='number'?Number(form.get(k)):form.get(k).trim()]));
  if(c&&c.rent!==values.rent&&!confirm('계약 월세 변경은 청구액을 따로 지정하지 않은 과거 월에도 적용됩니다. 계속할까요?'))return;
  const next={...values,id:c?.id??crypto.randomUUID(),months:c?.months??{}};
- if(c?replace(next):save([...list,next]))$('dialog').close();
+ if(await (c?replace(next):save([...list,next])))$('dialog').close();
  };
 }
 function payments(id,month,edited=null){
  const c=list.find(v=>v.id===id),m=c.months[month]??{charge:null,payments:[]},s=summary(c,month),p=m.payments[edited];
  show('입금 기록','<p>'+safe(c.building)+' · '+safe(c.unit)+' · '+safe(c.tenant)+' / '+month+'</p><p class="note">청구 '+won(s.charge)+' · 입금 '+won(s.received)+' · 미수 '+won(s.balance)+'</p><form id="pay"><div class="grid"><label class="field">입금일<input name="date" type="date" required value="'+(p?.date??today())+'"></label><label class="field">입금액<input name="amount" type="number" min="1" max="999999999999" required value="'+(p?.amount??'')+'"></label></div><button class="primary">'+(p?'입금 수정 저장':'입금 등록')+'</button></form><div class="scroll"><table><thead><tr><th>입금일</th><th>입금액</th><th>관리</th></tr></thead><tbody>'+(m.payments.map((v,i)=>'<tr><td>'+v.date+'</td><td>'+won(v.amount)+'</td><td><button data-edit="'+i+'">수정</button> <button data-delete="'+i+'">삭제</button></td></tr>').join('')||'<tr><td colspan="3">등록된 입금이 없습니다.</td></tr>')+'</tbody></table></div><form id="charge"><div class="grid"><label class="field">이 달 청구액 조정<input name="charge" type="number" min="0" max="999999999999" placeholder="비우면 계약 월세 적용" value="'+(m.charge??'')+'"></label></div><button>청구액 저장</button></form>');
- const update=v=>{if(replace({...c,months:{...c.months,[month]:v}}))payments(id,month)};
+ const update=async v=>{if(await replace({...c,months:{...c.months,[month]:v}}))payments(id,month)};
  $('pay').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget),next=[...m.payments],entry={date:f.get('date'),amount:Number(f.get('amount'))};if(p)next[edited]=entry;else next.push(entry);update({...m,payments:next})};
  $('charge').onsubmit=e=>{e.preventDefault();const v=new FormData(e.currentTarget).get('charge');update({...m,charge:v===''?null:Number(v)})};
  $('dialog').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>payments(id,month,+b.dataset.edit));
@@ -151,7 +199,7 @@ $('table').onclick=e=>{const button=e.target.closest('[data-id]');if(!button)ret
 ['year','building','filter'].forEach(id=>$(id).onchange=render);$('query').oninput=render;
 $('backup').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='diako-rent-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('restore').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const next=JSON.parse(await file.text());if(!valid(next))throw Error();if(confirm('현재 데이터를 백업 파일의 계약 '+next.length+'건으로 교체할까요?'))save(next,true)}catch{alert('올바른 월세 관리 백업 파일을 선택해 주세요.')}};
+$('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const next=JSON.parse(await file.text());if(!valid(next))throw Error();if(confirm('현재 데이터를 백업 파일의 계약 '+next.length+'건으로 교체할까요?'))await save(next)}catch{alert('올바른 월세 관리 백업 파일을 선택해 주세요.')}};
 render();
 </script></html>
 
