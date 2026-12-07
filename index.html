@@ -91,9 +91,11 @@ main{max-width:none;padding-inline:var(--ledger-gutter)}
 .annual tr.historyRow>td:first-child{background:#f8f6ef}
 .settlementButton{font-size:12px;padding:3px 6px;white-space:normal;overflow-wrap:anywhere}
 .annual .settlementButton{margin-top:4px}
+.occupancyTabs{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.occupancyTabs button{font-size:14px;padding:6px 9px}
 </style><header><span class="brand">헬로디아코 · 임대 관리</span><button id="signOut" hidden>로그아웃</button></header><main><h1>월세 관리</h1><section id="loginPanel"><h2>관리자 로그인</h2><form id="login"><label class="field">이메일<input type="email" name="email" autocomplete="username" required></label><label class="field">비밀번호<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">로그인</button></form><p class="note" id="authNote" role="status"></p></section><div id="workspace" hidden>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
-<div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><label class="nameSearch">입주자 검색 <input id="query" type="search" placeholder="영문 이름·호실·입금자" aria-label="입주자 이름 또는 호실 검색" autocomplete="off" spellcheck="false"></label><span id="searchCount" class="note" role="status" hidden></span></div>
+<div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><div class="occupancyTabs" role="group" aria-label="입주 상태"><button type="button" id="activeOccupancy" aria-pressed="true">현재·입주 예정</button><button type="button" id="pastOccupancy" aria-pressed="false">퇴실·이전 이력</button></div><label class="nameSearch">입주자 검색 <input id="query" type="search" placeholder="영문 이름·호실·입금자" aria-label="입주자 이름 또는 호실 검색" autocomplete="off" spellcheck="false"></label><span id="searchCount" class="note" role="status" hidden></span></div>
 <section id="ledgerPanel"><div class="line"><h2 id="heading">호실별 수납 현황</h2><select id="filter" class="push" aria-label="납부 상태"></select></div><p id="tableNote" class="note table-note">월별 칸을 눌러 입금일과 금액을 기록하세요. 금액 아래에는 실제 입금일이 표시됩니다. 단위는 원입니다.</p><div class="scroll"><table id="table"></table></div></section>
 <footer class="line"><span class="note" id="storage" role="status">장부를 불러오는 중입니다.</span><button id="downloadExcel" class="primary push">엑셀 다운로드</button></footer>
 </div></main><dialog id="dialog"></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -224,26 +226,29 @@ function occupancyLabels(leases,now){
  }
  return labels;
 }
+let showOccupancyHistory=false;
 function render(){
  const selector=$('building'),prev=selector.value;
  const names=[...new Set(list.map(c=>c.building))].sort();
  selector.innerHTML='<option value="">전체 건물</option>'+names.map(b=>'<option value="'+safe(b)+'">'+safe(b)+'</option>').join('');
  selector.value=names.includes(prev)?prev:'';
 
- const months=yearMonths(selectedYear()), through=today().slice(0,7);
+ const year=selectedYear(),now=today(),months=yearMonths(year),through=now.slice(0,7);
+ const labels=occupancyLabels(list,now);
+ $('activeOccupancy').setAttribute('aria-pressed',String(!showOccupancyHistory));
+ $('pastOccupancy').setAttribute('aria-pressed',String(showOccupancyHistory));
  const rawQuery=$('query').value.trim(),q=searchKey(rawQuery),filter=$('filter').value;
  const matches=value=>!rawQuery||Boolean(q&&searchKey(value).includes(q));
- const rows=list.filter(c=>(!selector.value||c.building===selector.value)&&[c.building,c.unit,c.tenant,c.payer].some(matches)).map(c=>{
+ const rows=list.filter(c=>labels.has(c.id)===showOccupancyHistory&&(!selector.value||c.building===selector.value)&&[c.building,c.unit,c.tenant,c.payer].some(matches)).map(c=>{
   const entries=months.map(month=>({month,...summary(c,month),recorded:Boolean(c.months[month])}));
   return {c,entries,balance:entries.reduce((sum,e)=>sum+(e.month<=through?e.balance:0),0)};
- }).filter(r=>contracts||r.entries.some(e=>e.active||e.recorded));
+ }).filter(r=>contracts||r.entries.some(e=>e.active||e.recorded)||r.c.settlement?.date?.slice(0,4)===year);
  $('period').hidden=$('filter').hidden=$('tableNote').hidden=contracts;
  $('rentTab').setAttribute('aria-pressed',!contracts);
  $('leaseTab').setAttribute('aria-pressed',contracts);
- $('heading').textContent=contracts?'임대 계약 목록':selectedYear()+'년 월세 수납 내역';
+ $('heading').textContent=contracts?(showOccupancyHistory?'퇴실·이전 계약 목록':'임대 계약 목록'):year+'년 '+(showOccupancyHistory?'퇴실·이전 입주자 수납 내역':'월세 수납 내역');
  const headings=contracts?['건물','호실','임차인','보증금','월세','입주일','종료일','비고','관리']:['건물','호실','임차인','임대기간','보증금','계약 월세',...months.map((_,i)=>(i+1)+'월'),'누적 미수금'];
  const visible=rows.filter(r=>contracts||!filter||r.entries.some(e=>(e.active||e.recorded)&&e.status===filter));
- const labels=contracts?new Map():occupancyLabels(list,today());
  if(!contracts)visible.sort((a,b)=>roomOrder.compare(a.c.building,b.c.building)||roomOrder.compare(roomKey(a.c),roomKey(b.c))||b.c.start.localeCompare(a.c.start));
  const count=$('searchCount');count.hidden=!rawQuery;count.textContent=rawQuery?'검색 결과 '+visible.length+'건':'';
  const body=visible.map(r=>{
@@ -272,7 +277,7 @@ function render(){
   return '<tr'+(historyLabel?' class="historyRow"':'')+'>'+base+term+'<td data-label="보증금">'+digits(c.deposit)+depositDate+refundSummary+((historyLabel||c.settlement)?refundButton:'')+'</td><td data-label="계약 월세">'+digits(c.rent)+'</td>'+cells+'<td data-label="누적 미수금" class="balance '+(r.balance?'late':'')+'">'+digits(r.balance)+'</td></tr>';
  }).join('');
  $('table').classList.toggle('annual',!contracts);
- $('table').innerHTML='<thead><tr>'+headings.map((v,i)=>'<th scope="col"'+(!contracts&&i>=6&&i<18?' class="month"':'')+'>'+v+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td class="empty" colspan="'+headings.length+'">'+(list.length?'조건에 맞는 내역이 없습니다.':'먼저 계약을 등록해 주세요.')+'</td></tr>')+'</tbody>';
+ $('table').innerHTML='<thead><tr>'+headings.map((v,i)=>'<th scope="col"'+(!contracts&&i>=6&&i<18?' class="month"':'')+'>'+v+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td class="empty" colspan="'+headings.length+'">'+(showOccupancyHistory?'조회 조건에 맞는 퇴실·이전 이력이 없습니다.':list.length?'조건에 맞는 현재·입주 예정 계약이 없습니다.':'먼저 계약을 등록해 주세요.')+'</td></tr>')+'</tbody>';
 
 }
 function show(title,body){
@@ -329,6 +334,8 @@ function payments(id,month,edited=null){
  $('dialog').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>payments(id,month,+b.dataset.edit));
  $('dialog').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('이 입금 기록을 삭제할까요?'))update({...m,payments:m.payments.filter((_,i)=>i!==+b.dataset.delete)})});
 }
+$('activeOccupancy').onclick=()=>{showOccupancyHistory=false;render()};
+$('pastOccupancy').onclick=()=>{showOccupancyHistory=true;render()};
 $('add').onclick=()=>lease();$('rentTab').onclick=()=>{contracts=false;render()};$('leaseTab').onclick=()=>{contracts=true;render()};
 $('table').onclick=e=>{const settlement=e.target.closest('[data-settlement]');if(settlement){editSettlement(settlement.dataset.settlement);return}const memo=e.target.closest('[data-memo]');if(memo){editMemo(memo.dataset.memo);return}const button=e.target.closest('[data-id]');if(!button)return;const {id,month}=button.dataset;if(month)payments(id,month);else lease(list.find(c=>c.id===id))};
 ['year','building','filter'].forEach(id=>$(id).onchange=render);$('query').oninput=render;
