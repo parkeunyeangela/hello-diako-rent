@@ -1,7 +1,45 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>헬로디아코 월세 관리</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#182d44;font:16px system-ui,sans-serif}header{background:#142d45;color:white;padding:18px 5%;font-weight:800}main{max-width:1800px;margin:auto;padding:24px 16px}h1{margin:0 0 16px;font-size:32px}h2{margin:0;font-size:20px}.line{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}.push{margin-left:auto}section,.card{background:white;border:1px solid #d8e1ec;border-radius:14px;padding:16px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}.cards[hidden]{display:none}.card strong{display:block;margin-top:7px;font-size:clamp(16px,3vw,28px)}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #adbdcd;border-radius:8px;padding:8px;max-width:100%}button{cursor:pointer}button:hover{background:#e8f2fc}.primary{background:#165796;color:white}.primary:hover{background:#10487d}button[aria-pressed=true]{background:#e1edfb}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #e1e9f3;padding:9px;font-size:14px}th{background:#f0f5fb}dialog{border:0;border-radius:14px;padding:20px;color:inherit;width:min(600px,calc(100% - 20px));max-height:90vh}dialog::backdrop{background:#142d4590}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}label.field{display:grid;gap:4px;font-size:14px}.note{color:#465d73;font-size:14px}.late{color:#aa2f23}.paid{color:#10603c}.partial{color:#835600}.empty{text-align:center;padding:24px}.tag{font-weight:650}@media(max-width:460px){.grid{grid-template-columns:1fr}.card,section{padding:9px}}
-.annual th,.annual td{font-variant-numeric:tabular-nums}.annual th.month,.annual td.month{text-align:right;padding:6px}.annual .month button{min-width:5.5rem;width:100%;border-color:transparent;background:#edf4fb;text-align:right;font-size:14px;font-weight:650}.annual .month button:hover{border-color:#7197bd;background:#deedfd}.annual .month button.paid{background:#e6f5ec}.annual .month button.partial{background:#fff2d6}.annual .month button.late{background:#fdebe7}.annual .month button.none{color:#506579;background:#f3f5f7}.annual tr>*:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 3px #193b5712}.annual thead tr>*:first-child{background:#f0f5fb}.annual .term{line-height:1.5}.annual .term small{display:block;color:#465d73}.annual .balance{text-align:right;font-weight:700}.table-note{margin:8px 0 12px}</style><header>헬로디아코 · 임대 관리</header><main><h1>월세 관리</h1>
+.annual th,.annual td{font-variant-numeric:tabular-nums}.annual th.month,.annual td.month{text-align:right;padding:6px}.annual .month button{min-width:5.5rem;width:100%;border-color:transparent;background:#edf4fb;text-align:right;font-size:14px;font-weight:650}.annual .month button:hover{border-color:#7197bd;background:#deedfd}.annual .month button.paid{background:#e6f5ec}.annual .month button.partial{background:#fff2d6}.annual .month button.late{background:#fdebe7}.annual .month button.none{color:#506579;background:#f3f5f7}.annual tr>*:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 3px #193b5712}.annual thead tr>*:first-child{background:#f0f5fb}.annual .term{line-height:1.5}.annual .term small{display:block;color:#465d73}.annual .balance{text-align:right;font-weight:700}.table-note{margin:8px 0 12px}:root{--paper:#fdfbf9;--dew:#f7efe9;--ink:#171717;--cocoa:#2b1a07;--marker:#ff6f1e;--sienna:#a53e08;--rule:#d9cbc0}
+body{background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--cocoa);border-bottom:1px solid var(--ink);padding:18px max(20px,calc((100vw - 1440px)/2 + 24px))}
+header::before{content:"";width:18px;height:18px;border:1.5px solid var(--ink);border-radius:5px;background:var(--marker);transform:rotate(-12deg);box-shadow:2px 2px 0 var(--ink)}
+main{max-width:1440px;padding:36px 24px}
+h1,h2{color:var(--cocoa);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:800}
+h1{font-size:clamp(32px,5vw,52px);width:fit-content;margin-bottom:25px;text-decoration:underline;text-decoration-color:var(--marker);text-decoration-thickness:4px;text-underline-offset:8px}
+h2{font-size:clamp(19px,2.3vw,25px)}
+.line{gap:12px;margin:14px 0}
+.cards{gap:12px;margin:24px 0}
+section,.card,dialog{background:var(--paper);border:1px solid var(--ink);border-radius:12px;box-shadow:0 2px 20px #0000000f}
+.card{background:var(--dew);padding:20px;color:var(--cocoa)}
+.card strong{font-weight:800}
+section{padding:20px}
+button,input,select{background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
+button,.primary{padding:9px 16px;border:1.5px solid var(--ink);border-radius:20px;background:var(--paper);color:var(--ink)}
+button:hover,.primary:hover,button[aria-pressed=true]{background:var(--dew)}
+button[aria-pressed=true]{box-shadow:inset 0 -3px var(--marker)}
+.primary{box-shadow:0 1px 2px #0004;font-weight:800}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--sienna);outline-offset:2px}
+.note,.annual .term small{color:#625143}
+.late,.card strong.late{color:var(--sienna)}
+.partial,.paid{color:var(--cocoa)}
+.scroll{border:1px solid var(--ink);border-radius:8px}
+th,td{border-bottom:1px solid var(--rule);padding:11px 9px}
+th,.annual thead tr>*:first-child{background:var(--dew)}
+.annual tr>*:first-child{background:var(--paper);box-shadow:1px 0 0 var(--rule)}
+.annual .month button{background:var(--paper);min-width:4.5rem;border:1px solid var(--rule);border-radius:8px;padding:7px;font-weight:700}
+.annual .month button.paid{background:var(--dew)}
+.annual .month button.partial{background:var(--dew);text-decoration:underline;text-decoration-color:var(--marker);text-underline-offset:3px}
+.annual .month button.late{background:#fff0e6;border-color:var(--sienna)}
+.annual .month button.none{color:#625143;background:var(--paper)}
+.annual .month button:hover{background:var(--dew);border-color:var(--ink)}
+dialog::backdrop{background:#2b1a0766}
+footer.line{margin-top:24px;padding:14px 22px;background:var(--marker);border-radius:32px 32px 12px 12px}
+footer .note{color:var(--ink)}
+@media(max-width:600px){main{padding:24px 12px}.card,section{padding:10px}.cards,.line{gap:8px}footer.line{padding:12px}}
+
+</style><header>헬로디아코 · 임대 관리</header><main><h1>월세 관리</h1>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
 <div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><input id="query" type="search" placeholder="호실·임차인·입금자 검색" aria-label="계약 검색"></div>
 <div id="cards" class="cards"></div><section><div class="line"><h2 id="heading">호실별 수납 현황</h2><select id="filter" class="push" aria-label="납부 상태"></select></div><p id="tableNote" class="note table-note">월별 칸을 눌러 입금을 기록하세요. 누적 미수금은 조회 연도의 지난 달과 이번 달까지 합산합니다. 단위는 원입니다.</p><div class="scroll"><table id="table"></table></div></section>
@@ -116,3 +154,4 @@ $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const next=JSON.parse(await file.text());if(!valid(next))throw Error();if(confirm('현재 데이터를 백업 파일의 계약 '+next.length+'건으로 교체할까요?'))save(next,true)}catch{alert('올바른 월세 관리 백업 파일을 선택해 주세요.')}};
 render();
 </script></html>
+
