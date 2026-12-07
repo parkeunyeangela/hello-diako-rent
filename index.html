@@ -36,14 +36,38 @@ footer{padding:8px 0}dialog::backdrop{background:#21212170}
 .annual th.month,.annual td.month{padding:5px 2px}.annual th.month{text-align:center}
 .annual .month button{min-width:0;padding:5px 2px;font-size:clamp(10px,1vw,13px);overflow-wrap:anywhere}
 .annual .payDates{font-size:10px}.annual .term small{font-size:11px}
-@media(max-width:1020px){
+@media(max-width:1199px){
  .annual,.annual tbody{display:block}.annual thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .annual tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:9px;gap:4px;border-bottom:1px solid var(--ash)}
  .annual tbody td{min-width:0;border:0;padding:4px}.annual td.term,.annual td.empty{grid-column:1/-1}
  .annual tbody td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:3px}
  .annual td.month{text-align:center}.annual .month button{text-align:center;font-size:12px}.annual .balance{text-align:left}
 }
-@media(max-width:470px){.annual tbody tr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Keep the ledger wide enough for twelve monthly columns on desktop. */
+header{padding-inline:12px}
+main{max-width:none;padding-inline:12px}
+#ledgerPanel{padding-inline:10px}
+@media(min-width:1200px){
+ .annual th,.annual td{padding-inline:5px}
+ .annual .month button{font-size:12px}
+}
+@media(max-width:1199px){
+ .annual tbody tr{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .annual td.term{grid-column:span 3}
+ .annual td.month:nth-child(7),.annual td.month:nth-child(13){grid-column-start:1}
+ .annual td.balance{grid-column:1/-1;text-align:right}
+ .annual tbody td.balance::before{display:inline;margin-right:8px}
+}
+@media(max-width:540px){
+ header,main{padding-inline:6px}
+ #ledgerPanel{padding-inline:5px}
+ .annual tbody tr{padding-inline:3px;column-gap:2px}
+ .annual td.term{grid-column:span 3}
+ .annual td.month{padding-inline:0}
+ .annual .month button{font-size:10px;padding-inline:1px}
+}
+
 </style><header><span class="brand">헬로디아코 · 임대 관리</span><button id="signOut" hidden>로그아웃</button></header><main><h1>월세 관리</h1><section id="loginPanel"><h2>관리자 로그인</h2><form id="login"><label class="field">이메일<input type="email" name="email" autocomplete="username" required></label><label class="field">비밀번호<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">로그인</button></form><p class="note" id="authNote" role="status"></p></section><div id="workspace" hidden>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
 <div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><input id="query" type="search" placeholder="호실·임차인·입금자 검색" aria-label="계약 검색"></div>
