@@ -78,6 +78,11 @@ main{max-width:none;padding-inline:var(--ledger-gutter)}
  .annual .month button{font-size:10px;padding-inline:1px}
 }
 
+.depositDate{display:block;margin-top:3px;font-size:10px;line-height:1.3;color:#5a5a4f;white-space:normal;overflow-wrap:normal}.depositDate span{display:block}
+.annual .splitDetails{display:block;margin:3px 0 0;border-top:1px solid currentColor;padding-top:2px}
+.annual .splitReceipt{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:3px;font-size:10px;font-weight:500;line-height:1.25;text-align:left}
+.annual .splitReceipt span:last-child{margin-left:auto;max-width:100%;overflow-wrap:anywhere}
+.annual .splitReceipt+.splitReceipt{margin-top:2px}
 </style><header><span class="brand">헬로디아코 · 임대 관리</span><button id="signOut" hidden>로그아웃</button></header><main><h1>월세 관리</h1><section id="loginPanel"><h2>관리자 로그인</h2><form id="login"><label class="field">이메일<input type="email" name="email" autocomplete="username" required></label><label class="field">비밀번호<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">로그인</button></form><p class="note" id="authNote" role="status"></p></section><div id="workspace" hidden>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
 <div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><input id="query" type="search" placeholder="호실·임차인·입금자 검색" aria-label="계약 검색"></div>
@@ -196,16 +201,21 @@ function render(){
  const body=rows.filter(r=>contracts||!filter||r.entries.some(e=>(e.active||e.recorded)&&e.status===filter)).map(r=>{
   const {c}=r;
   const base=[c.building,c.unit,c.tenant].map((v,i)=>'<td class="property" data-label="'+headings[i]+'">'+safe(v)+'</td>').join('');
-  const depositDate=c.depositDate?'<small class="payDates">'+safe(c.depositDate)+'</small>':'';
+  const depositDate=c.depositDate?'<small class="depositDate"><span>입금일</span> '+safe(c.depositDate)+'</small>':'';
   if(contracts)return '<tr>'+base+'<td>'+won(c.deposit)+depositDate+'</td><td>'+won(c.rent)+'</td><td>'+c.start+'</td><td>'+(c.out||c.end||'—')+'</td><td><button class="memoCell" data-memo="'+safe(c.id)+'" aria-label="'+safe(c.unit)+' 비고 수정">'+(c.memo?safe(c.memo):'메모 입력')+'</button></td><td><button data-id="'+safe(c.id)+'">계약 수정</button></td></tr>';
   const term='<td class="term" data-label="임대기간">'+c.start+' ~ '+(c.end||'미정')+(c.out?'<small>퇴실 '+c.out+'</small>':'')+'</td>';
   const cells=r.entries.map(e=>{
    if(!e.active&&!e.recorded)return '<td class="month" data-label="'+Number(e.month.slice(5))+'월" aria-label="임대기간 외">—</td>';
    const futureBlank=e.month>through&&e.received===0;
-   const dates=[...new Set((c.months[e.month]?.payments??[]).map(p=>p.date))].sort();
-   const dateText=dates.map(d=>d.slice(0,4)===e.month.slice(0,4)?d.slice(5).replace('-','/'):d).join(' · ');
-   const description=c.unit+' '+e.month+' '+(futureBlank?'도래 전':statuses[e.status])+' · 입금 '+won(e.received)+(dates.length?' · 입금일 '+dates.join(', '):'');
-   return '<td class="month" data-label="'+Number(e.month.slice(5))+'월"><button class="'+(futureBlank?'future':e.status)+'" title="'+safe(description)+'" aria-label="'+safe(description)+' · 입금 기록" data-id="'+safe(c.id)+'" data-month="'+e.month+'">'+(futureBlank?'':e.received?digits(e.received):e.charge?'0':'—')+(dates.length?'<small class="payDates">'+safe(dateText)+'</small>':'')+'</button></td>';
+   const receipts=[...(c.months[e.month]?.payments??[])].sort((a,b)=>a.date.localeCompare(b.date));
+   const dateLabel=date=>date.slice(0,4)===e.month.slice(0,4)?date.slice(5).replace('-','/'):date.slice(2).replaceAll('-','/');
+   const split=receipts.length>1;
+   const details=split
+    ?'<span class="splitDetails">'+receipts.map(p=>'<small class="splitReceipt"><span>'+safe(dateLabel(p.date))+'</span><span>'+digits(p.amount)+'</span></small>').join('')+'</span>'
+    :receipts.length?'<small class="payDates">'+safe(dateLabel(receipts[0].date))+'</small>':'';
+   const receiptDescription=receipts.map(p=>p.date+' '+won(p.amount)).join(', ');
+   const description=c.unit+' '+e.month+' '+(futureBlank?'도래 전':statuses[e.status])+' · 입금 '+won(e.received)+(receiptDescription?' · '+receiptDescription:'');
+   return '<td class="month" data-label="'+Number(e.month.slice(5))+'월"><button class="'+(futureBlank?'future':e.status)+'" title="'+safe(description)+'" aria-label="'+safe(description)+' · 입금 기록" data-id="'+safe(c.id)+'" data-month="'+e.month+'">'+(futureBlank?'':e.received?digits(e.received):e.charge?'0':'—')+details+'</button></td>';
   }).join('');
   return '<tr>'+base+term+'<td data-label="보증금">'+digits(c.deposit)+depositDate+'</td><td data-label="계약 월세">'+digits(c.rent)+'</td>'+cells+'<td data-label="누적 미수금" class="balance '+(r.balance?'late':'')+'">'+digits(r.balance)+'</td></tr>';
  }).join('');
