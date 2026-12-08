@@ -124,6 +124,10 @@ main{max-width:none;padding-inline:var(--ledger-gutter)}
  #table.annual td.balance{display:block;grid-column:span 3;border-top:1px solid var(--sage);padding:8px 5px 4px}
  #table.annual tbody td.balance::before{display:block;margin:0 0 3px;line-height:1.35;color:var(--muted)}
 }
+.settlementResult{margin:12px 0;padding:14px 16px;border:1px solid #91ad9b;border-radius:13px;background:#eef6ee;color:#003d21}
+.settlementResultMain{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-weight:750}
+.settlementResultMain strong{font-size:clamp(23px,5vw,32px);line-height:1.25;font-variant-numeric:tabular-nums}
+.settlementResult p{margin:5px 0 0;font-size:13px;color:#394b40}
 </style><header><span class="brand">헬로디아코 · 임대 관리</span><button id="signOut" hidden>로그아웃</button></header><main><h1>월세 관리</h1><section id="loginPanel"><h2>관리자 로그인</h2><form id="login"><label class="field">이메일<input type="email" name="email" autocomplete="username" required></label><label class="field">비밀번호<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">로그인</button></form><p class="note" id="authNote" role="status"></p></section><div id="workspace" hidden>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
 <div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><div id="contractOccupancy" class="occupancyTabs" role="group" aria-label="입주 상태"><button type="button" id="activeOccupancy" aria-pressed="true">현재·입주 예정</button><button type="button" id="pastOccupancy" aria-pressed="false">퇴실·이전 이력</button></div><label id="formerRentToggle"><input id="showFormerRent" type="checkbox" checked> 퇴실 입주자 내역도 보기</label><label class="nameSearch">입주자 검색 <input id="query" type="search" placeholder="영문 이름·호실·입금자" aria-label="입주자 이름 또는 호실 검색" autocomplete="off" spellcheck="false"></label><span id="searchCount" class="note" role="status" hidden></span></div>
@@ -369,12 +373,14 @@ function editSettlement(id){
  const {automatic,monthly}=settlementAmounts(c);
  const breakdown=monthly.map(entry=>entry.month+' '+won(entry.amount)).join(' · ');
  const field=(key,label,max)=>'<label class="field">'+label+'<input name="'+key+'" type="number" min="0" max="'+max+'" step="1" value="'+current[key]+'" required></label>';
- show('보증금 정산','<p>'+safe(c.building)+' · '+safe(c.unit)+' · '+safe(c.tenant)+'</p><p>계약 보증금 <strong>'+won(c.deposit)+'</strong></p><p>월별 자동 공제 <strong>'+won(automatic)+'</strong></p>'+(breakdown?'<p class="note">'+safe(breakdown)+'</p>':'')+'<form id="settlementEditor"><div class="grid">'+field('deduction','추가 미납 월세 공제액',c.deposit)+field('other','퇴실정산금 공제액',c.deposit)+field('refunded','실제 반환액',999999999999)+'<label class="field">반환일<input name="date" type="date" value="'+safe(current.date)+'"></label></div><p class="note" id="settlementTotals" role="status"></p><label class="field memoField">정산 메모<textarea name="memo" rows="3" placeholder="공제한 월세의 대상 월이나 정산 메모">'+safe(current.memo)+'</textarea></label><p class="note">월별로 체크한 공제는 자동 합산돼요. 추가 미납 공제에는 월별로 이미 체크한 금액을 제외하고 입력하세요.</p><button class="primary">정산 저장</button></form>');
+ show('보증금 정산','<p>'+safe(c.building)+' · '+safe(c.unit)+' · '+safe(c.tenant)+'</p><p>계약 보증금 <strong>'+won(c.deposit)+'</strong></p><p>월별 자동 공제 <strong>'+won(automatic)+'</strong></p>'+(breakdown?'<p class="note">'+safe(breakdown)+'</p>':'')+'<form id="settlementEditor"><div class="grid">'+field('deduction','추가 미납 월세 공제액',c.deposit)+field('other','퇴실정산금 공제액',c.deposit)+field('refunded','실제 반환액',999999999999)+'<label class="field">반환일<input name="date" type="date" value="'+safe(current.date)+'"></label></div><div id="settlementTotals" class="settlementResult" role="status"><div class="settlementResultMain"><span>최종 반환금액</span><strong id="finalRefund"></strong></div><p id="refundBreakdown"></p><p id="refundRemaining"></p></div><label class="field memoField">정산 메모<textarea name="memo" rows="3" placeholder="공제한 월세의 대상 월이나 정산 메모">'+safe(current.memo)+'</textarea></label><p class="note">월별로 체크한 공제는 자동 합산돼요. 추가 미납 공제에는 월별로 이미 체크한 금액을 제외하고 입력하세요.</p><button class="primary">정산 저장</button></form>');
  const form=$('settlementEditor');
  const totals=()=>{
   const values=new FormData(form);
-  const {planned,remaining}=settlementAmounts({...c,settlement:{deduction:Number(values.get('deduction')),other:Number(values.get('other')),refunded:Number(values.get('refunded'))}});
-  $('settlementTotals').textContent='정산 후 반환할 금액 '+won(planned)+' · '+(remaining<0?'초과 반환 '+won(-remaining):'남은 반환액 '+won(remaining));
+  const {planned,remaining,deduction,refunded}=settlementAmounts({...c,settlement:{deduction:Number(values.get('deduction')),other:Number(values.get('other')),refunded:Number(values.get('refunded'))}});
+  $('finalRefund').textContent=planned<0?'공제액 초과':won(planned);
+  $('refundBreakdown').textContent='계약 보증금 '+won(c.deposit)+' − 공제 합계 '+won(deduction);
+  $('refundRemaining').textContent=planned<0?'공제 합계가 계약 보증금을 초과했어요.':'실제 반환 '+won(refunded)+' · '+(remaining<0?'초과 반환 '+won(-remaining):'남은 반환액 '+won(remaining));
  };
  form.oninput=totals;totals();
  form.onsubmit=async e=>{
