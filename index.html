@@ -286,7 +286,7 @@ function render(){
  $('leaseTab').setAttribute('aria-pressed',contracts);
  $('heading').textContent=contracts?(showOccupancyHistory?'퇴실·이전 계약 목록':'임대 계약 목록'):year+'년 월세 수납 내역';
  const headings=contracts?['건물','호실','임차인','보증금','월세','입주일','종료일','비고','관리']:['건물','호실','임차인','임대기간','보증금','계약 월세',...months.map((_,i)=>(i+1)+'월'),'누적 미수금','보증금 잔액'];
- const visible=contracts?rows:rentRoomRows(list,labels,months,through,$('showFormerRent').checked,selector.value,matches,filter);
+ const visible=contracts?rows.sort((a,b)=>roomOrder.compare(a.c.unit,b.c.unit)||roomOrder.compare(a.c.building,b.c.building)||b.c.start.localeCompare(a.c.start)):rentRoomRows(list,labels,months,through,$('showFormerRent').checked,selector.value,matches,filter);
  const count=$('searchCount');count.hidden=!rawQuery;count.textContent=rawQuery?'검색 결과 '+visible.length+'건':'';
  const body=visible.map(r=>{
   const {c}=r;
