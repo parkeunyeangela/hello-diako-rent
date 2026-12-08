@@ -107,6 +107,23 @@ main{max-width:none;padding-inline:var(--ledger-gutter)}
 .tenantInMonth{margin-bottom:3px}.offsetInMonth{margin-top:3px}
 .annual .balanceButton{padding:2px 3px;max-width:100%;font-size:inherit}
 @media(max-width:1499px){.annual td.balance{grid-column:span 3;text-align:left}}
+/* Align headings, values, and actions in both ledger tables. */
+#table th,#table td{vertical-align:top}
+#table th{font-weight:750}
+#table.annual th,#table.annual td{padding-block:8px}
+#table.annual th:nth-child(2),#table.annual td:nth-child(2),#table.annual th.month,#table.annual td.month{text-align:center}
+#table.annual th:nth-child(5),#table.annual th:nth-child(6),#table.annual th:nth-last-child(-n+2),#table.annual td:nth-child(5),#table.annual td:nth-child(6),#table.annual td.balance{text-align:right}
+#table.annual th:nth-last-child(-n+2),#table.annual td.balance{padding-inline:6px}
+#table.annual td.balance,#table.annual .balanceButton{font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
+#table.annual .balanceButton{display:inline;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:inherit;text-decoration:underline;text-decoration-color:#a3a99a;text-underline-offset:3px;overflow-wrap:anywhere;vertical-align:baseline}
+#table.annual .balanceButton:hover{text-decoration-color:#003d21}
+#table.annual .monthReceipt{text-align:center}
+#table.annual .payDates{max-width:none;text-align:inherit}
+#table:not(.annual) th:nth-child(4),#table:not(.annual) th:nth-child(5),#table:not(.annual) td:nth-child(4),#table:not(.annual) td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1499px){
+ #table.annual td.balance{display:block;grid-column:span 3;text-align:right;border-top:1px solid var(--sage);padding:8px 5px 4px}
+ #table.annual tbody td.balance::before{display:block;margin:0 0 3px;text-align:right;line-height:1.35;color:var(--muted)}
+}
 </style><header><span class="brand">헬로디아코 · 임대 관리</span><button id="signOut" hidden>로그아웃</button></header><main><h1>월세 관리</h1><section id="loginPanel"><h2>관리자 로그인</h2><form id="login"><label class="field">이메일<input type="email" name="email" autocomplete="username" required></label><label class="field">비밀번호<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">로그인</button></form><p class="note" id="authNote" role="status"></p></section><div id="workspace" hidden>
 <div class="line"><button id="rentTab" aria-pressed="true">월세 수납</button><button id="leaseTab" aria-pressed="false">임대 계약</button><button id="add" class="primary push">+ 계약 등록</button></div>
 <div class="line"><label id="period">조회 연도 <input id="year" type="number" min="1900" max="9999" step="1" inputmode="numeric" aria-label="조회 연도"></label><select id="building" aria-label="건물"></select><div id="contractOccupancy" class="occupancyTabs" role="group" aria-label="입주 상태"><button type="button" id="activeOccupancy" aria-pressed="true">현재·입주 예정</button><button type="button" id="pastOccupancy" aria-pressed="false">퇴실·이전 이력</button></div><label id="formerRentToggle"><input id="showFormerRent" type="checkbox" checked> 퇴실 입주자 내역도 보기</label><label class="nameSearch">입주자 검색 <input id="query" type="search" placeholder="영문 이름·호실·입금자" aria-label="입주자 이름 또는 호실 검색" autocomplete="off" spellcheck="false"></label><span id="searchCount" class="note" role="status" hidden></span></div>
